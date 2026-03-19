@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String?
+  name      String?
+  familyId  String?
+  family    Family?  @relation(fields: [familyId], references: [id])
+  role      String   @default("parent") // "admin" (dono da família) ou "parent"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  familyRequests FamilyRequest[]
+}
+
+model Family {
+  id        String   @id @default(uuid())
+  code      String   @unique // Nanoid gerado curto, ex: "aB3k9v"
+  name      String
+  members   User[]
+  children  Child[]
+  rewards   Reward[]
+  createdAt DateTime @default(now())
+}
+
+model FamilyRequest {
+  id        String   @id @default(uuid())
+  familyId  String
+  userId    String
+  status    String   @default("pending") // "pending", "approved", "rejected"
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Child {
+  id        String   @id @default(uuid())
+  familyId  String
+  family    Family   @relation(fields: [familyId], references: [id])
+  name      String
+  age       Int
+  avatarUrl String?
+  points    Int      @default(0)
+  tasks     Task[]
+  createdAt DateTime @default(now())
+}
+
+model Task {
+  id          String    @id @default(uuid())
+  childId     String
+  child       Child     @relation(fields: [childId], references: [id])
+  title       String
+  pointsValue Int
+  dayOfWeek   Int // 0 = Dom, 1 = Seg... ou campo Date para tasks não recorrentes
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model Reward {
+  id        String   @id @default(uuid())
+  familyId  String
+  family    Family   @relation(fields: [familyId], references: [id])
+  title     String
+  cost      Int
+  createdAt DateTime @default(now())
+}
+
+model PointLog {
+  id        String   @id @default(uuid())
+  childId   String
+  amount    Int // Positivo (ganho tarefa) ou Negativo (resgate recompensa / advertência)
+  reason    String // Ex: "Tarefa XPTO concluída", "Advertência: Mordeu o amiguinho", "Resgate de sorvete"
+  createdAt DateTime @default(now())
+}
