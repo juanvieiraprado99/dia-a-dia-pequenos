@@ -1,6 +1,6 @@
-# Plano de Implementação: Criançar
+# Plano de Implementação: Dia a Dia dos Pequenos
 
-Este documento detalha as decisões técnicas, a stack e o cronograma de implementação da aplicação "Criançar".
+Este documento detalha as decisões técnicas, a stack e o cronograma de implementação da aplicação "Dia a Dia dos Pequenos".
 
 ## User Review Required
 > [!IMPORTANT]

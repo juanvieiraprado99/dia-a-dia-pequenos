@@ -7,16 +7,25 @@ datasource db {
   provider = "postgresql"
 }
 
+enum FamilyKinship {
+  pai
+  mae
+  vo
+  va
+  outro
+}
+
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String?
-  name      String?
-  familyId  String?
-  family    Family?  @relation(fields: [familyId], references: [id])
-  role      String   @default("parent") // "admin" (dono da família) ou "parent"
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String         @id @default(uuid())
+  email           String         @unique
+  password        String?
+  name            String?
+  familyId        String?
+  family          Family?        @relation(fields: [familyId], references: [id])
+  role            String         @default("parent") // Permissão na app: "admin" | "parent" (não confundir com familyKinship)
+  familyKinship   FamilyKinship  @default(outro) // Papel na família: pai, mae, vo, va, outro
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   familyRequests FamilyRequest[]
 }
@@ -28,16 +37,21 @@ model Family {
   members   User[]
   children  Child[]
   rewards   Reward[]
+  requests  FamilyRequest[]
   createdAt DateTime @default(now())
 }
 
 model FamilyRequest {
-  id        String   @id @default(uuid())
-  familyId  String
-  userId    String
-  status    String   @default("pending") // "pending", "approved", "rejected"
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
+  id                 String          @id @default(uuid())
+  familyId           String
+  family             Family          @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  userId             String
+  status             String          @default("pending") // "pending", "approved", "rejected"
+  requestedKinship   FamilyKinship?
+  user               User            @relation(fields: [userId], references: [id])
+  createdAt          DateTime        @default(now())
+
+  @@index([familyId, userId])
 }
 
 model Child {
@@ -55,13 +69,27 @@ model Child {
 model Task {
   id          String    @id @default(uuid())
   childId     String
-  child       Child     @relation(fields: [childId], references: [id])
+  child       Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
   title       String
   pointsValue Int
-  dayOfWeek   Int // 0 = Dom, 1 = Seg... ou campo Date para tasks não recorrentes
-  isCompleted Boolean   @default(false)
+  dayOfWeek   Int // 0 = Dom … 6 = Sáb (recorrente por semana)
+  isCompleted Boolean   @default(false) // legado; usar TaskCompletion por data
   completedAt DateTime?
   createdAt   DateTime  @default(now())
+  completions TaskCompletion[]
+
+  @@index([childId, dayOfWeek])
+}
+
+model TaskCompletion {
+  id        String   @id @default(uuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  dateKey   String // YYYY-MM-DD (calendário local da família)
+  createdAt DateTime @default(now())
+
+  @@unique([taskId, dateKey])
+  @@index([dateKey])
 }
 
 model Reward {

@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/blob-report/
 
 # next.js
 /.next/
@@ -23,6 +26,10 @@
 # misc
 .DS_Store
 *.pem
+.vscode
+generated
+node_modules
+bun.lock
 
 # debug
 npm-debug.log*

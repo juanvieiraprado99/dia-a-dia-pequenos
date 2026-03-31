@@ -1,4 +1,4 @@
-# Criançar - Controle de Tarefas e Recompensas
+# Dia a Dia dos Pequenos - Controle de Tarefas e Recompensas
 
 Este documento detalha o funcionamento e as regras de negócio da aplicação de controle de tarefas para crianças, conforme os requisitos solicitados.
 
